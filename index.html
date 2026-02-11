@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beiler Cars | Premium Selection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --accent: #1a1a1a;
+            --gray: #888888;
+            --gold: #d4af37;
+            --tg-blue: #0088cc; /* Цвет Telegram */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Линия прогресса прокрутки */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0; width: 0%; height: 3px;
+            background: var(--gold); z-index: 2001;
+        }
+
+        /* Прелоадер */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; display: flex; justify-content: center; align-items: center;
+            z-index: 5000; transition: 0.8s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+        #preloader .logo-anim {
+            font-size: 30px; font-weight: 700; letter-spacing: 10px;
+            text-transform: uppercase; opacity: 0; transform: translateY(20px);
+            animation: revealLogo 1.5s forwards ease;
+        }
+        @keyframes revealLogo { to { opacity: 1; transform: translateY(0); } }
+
+        /* Эффект шума на фоне */
+        body::before {
+            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.05; pointer-events: none; z-index: 3000;
+        }
+
+        /* Анимация появления */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Навигация */
+        nav {
+            padding: 30px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--accent);
+        }
+
+        .logo { font-size: 20px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; z-index: 1100; }
+
+        /* Гамбургер */
+        .menu-toggle {
+            width: 30px; height: 20px; display: flex; flex-direction: column;
+            justify-content: space-between; cursor: pointer; z-index: 1100;
+        }
+        .line { width: 100%; height: 2px; background-color: var(--text); transition: 0.4s ease; }
+        .menu-toggle.open .line:nth-child(1) { transform: translateY(9px) rotate(45deg); background-color: var(--gold); }
+        .menu-toggle.open .line:nth-child(2) { opacity: 0; }
+        .menu-toggle.open .line:nth-child(3) { transform: translateY(-9px) rotate(-45deg); background-color: var(--gold); }
+
+        .menu-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 1040;
+            opacity: 0; visibility: hidden; transition: 0.5s ease;
+            backdrop-filter: blur(5px);
+        }
+        .menu-overlay.active { opacity: 1; visibility: visible; }
+
+        /* Боковое меню */
+        .side-menu {
+            position: fixed; top: 0; right: -100%; width: 100%; max-width: 400px; height: 100vh;
+            background: var(--bg); z-index: 1050; display: flex; flex-direction: column;
+            justify-content: center; padding: 60px; 
+            transition: right 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+            border-left: 1px solid var(--accent);
+            overflow-y: auto;
+        }
+        .side-menu.active { right: 0; }
+        
+        .internal-close {
+            position: absolute; top: 30px; right: 30px;
+            font-size: 40px; color: var(--gray); cursor: pointer;
+            transition: 0.3s;
+        }
+        .internal-close:hover { color: var(--text); transform: rotate(90deg); }
+
+        .menu-link {
+            color: var(--text); text-decoration: none; font-size: 28px; margin: 15px 0;
+            text-transform: uppercase; letter-spacing: 2px; font-weight: 300; transition: 0.3s;
+            display: block; cursor: pointer;
+        }
+        .menu-link:hover { color: var(--gold); padding-left: 10px; }
+
+        .brands-submenu {
+            max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out;
+            margin-left: 20px; border-left: 1px solid var(--accent);
+        }
+        .brands-submenu.open { max-height: 500px; }
+        .brands-submenu a {
+            display: block; color: var(--gray); text-decoration: none; font-size: 16px;
+            margin: 15px 0 15px 20px; text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
+        }
+        .brands-submenu a:hover { color: var(--text); transform: translateX(10px); }
+
+        /* Hero секция */
+        .hero {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            flex-direction: column; text-align: center;
+        }
+        .hero h1 {
+            font-size: clamp(40px, 12vw, 120px); font-weight: 700; letter-spacing: 15px;
+            text-transform: uppercase; margin-bottom: 10px;
+        }
+        .hero p { color: var(--gray); letter-spacing: 5px; text-transform: uppercase; font-size: 14px; }
+
+        /* Контент */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        .section-title {
+            text-align: center; margin: 150px 0 80px; letter-spacing: 5px; 
+            color: var(--gray); text-transform: uppercase;
+        }
+
+        .car-card {
+            display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px;
+            margin-bottom: 250px; align-items: center; padding-top: 50px;
+        }
+        .car-card:nth-child(even) { direction: rtl; }
+        .car-card:nth-child(even) .car-info { direction: ltr; }
+
+        .car-image { width: 100%; height: 600px; overflow: hidden; cursor: pointer; perspective: 1000px; }
+        .car-image img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s ease-out; }
+
+        .car-info h2 { font-size: 42px; margin-bottom: 10px; cursor: pointer; transition: 0.3s; line-height: 1.1; }
+        .car-info h2:hover { color: var(--gray); }
+        .price { font-size: 28px; color: var(--gray); margin-bottom: 30px; font-weight: 300; }
+
+        .specs { list-style: none; }
+        .specs li { padding: 12px 0; border-bottom: 1px solid var(--accent); color: var(--gray); display: flex; justify-content: space-between; }
+        .specs li span { color: var(--text); }
+
+        /* --- НОВЫЕ СТИЛИ КНОПОК TELEGRAM (LIQUID GLASS BLUE) --- */
+        .tg-link {
+            position: relative;
+            display: inline-block;
+            padding: 18px 45px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 50px; /* Закругленная форма */
+            background: rgba(255, 255, 255, 0.03); /* Очень прозрачная база */
+            border: 1px solid rgba(255, 255, 255, 0.1); /* Тонкая стеклянная рамка */
+            backdrop-filter: blur(15px); /* Эффект матового стекла */
+            -webkit-backdrop-filter: blur(15px);
+            /* Сложные тени для объема */
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.4), /* Внешняя тень */
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05), /* Внутренний контур */
+                inset 0 5px 15px rgba(255, 255, 255, 0.1); /* Внутренний блик сверху */
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden;
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        /* Эффект пробегающего жидкого блика */
+        .tg-link::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            /* Наклонный градиент блика */
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: skewX(-20deg);
+            transition: 0.7s ease;
+            z-index: -1;
+        }
+
+        /* Внутреннее синее свечение (Glow) */
+        .tg-link::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            /* Радиальный градиент цвета Telegram из центра */
+            background: radial-gradient(circle at center, rgba(0, 136, 204, 0.4) 0%, transparent 70%);
+            opacity: 0.3; /* Изначально слабое свечение */
+            transition: opacity 0.5s ease;
+            z-index: -2;
+        }
+
+        /* Ховер-эффект */
+        .tg-link:hover {
+            transform: translateY(-3px) scale(1.02); /* Небольшой подъем и увеличение */
+            border-color: rgba(255, 255, 255, 0.3); /* Рамка ярче */
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.5), /* Тень глубже */
+                inset 0 0 20px rgba(255, 255, 255, 0.2); /* Внутренний свет ярче */
+            letter-spacing: 3px; /* Текст разъезжается */
+        }
+
+        .tg-link:hover::before {
+            left: 150%; /* Блик пробегает */
+        }
+
+        .tg-link:hover::after {
+            opacity: 1; /* Синее свечение становится ярким */
+        }
+
+        .tg-link:active {
+            transform: translateY(0) scale(0.98); /* Эффект нажатия */
+        }
+
+        /* Корректировка для кнопки в боковом меню */
+        .menu-tg-adjust {
+            margin: 30px 0;
+            padding: 14px 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+        }
+        /* --- КОНЕЦ СТИЛЕЙ КНОПОК --- */
+
+
+        /* Модальное окно */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg); z-index: 2000; display: none; overflow-y: auto; padding: 60px 20px;
+        }
+        .modal.active { display: block; animation: modalFade 0.4s ease; }
+        @keyframes modalFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-content { max-width: 1100px; margin: 0 auto; text-align: center; }
+        
+        .modal-close {
+            position: fixed; top: 30px; right: 40px; font-size: 50px;
+            cursor: pointer; z-index: 2100; color: var(--text); font-weight: 200;
+            transition: all 0.4s ease; line-height: 1;
+        }
+        .modal-close:hover { color: var(--gold); transform: rotate(90deg) scale(1.2); }
+
+        .full-img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; margin-bottom: 40px; }
+        .modal-desc { font-size: 18px; line-height: 1.8; color: var(--gray); margin: 30px auto; max-width: 800px; }
+
+        .modal-specs-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; text-align: left; border-top: 1px solid var(--accent); padding-top: 40px; margin-top: 40px;
+        }
+        .m-spec-item label { color: var(--gray); font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 5px; }
+        .m-spec-item span { font-size: 18px; }
+
+        @media (max-width: 850px) {
+            .car-card { grid-template-columns: 1fr; gap: 30px; }
+            .car-image { height: 350px; }
+            .hero h1 { font-size: 45px; letter-spacing: 5px; }
+            .side-menu { max-width: 100%; padding: 40px; }
+            .modal-close { top: 20px; right: 20px; font-size: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="preloader"><div class="logo-anim">Beiler Cars</div></div>
+    <div class="scroll-progress" id="scrollBar"></div>
+    <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+
+    <nav>
+        <div class="logo">Beiler Cars</div>
+        <div class="menu-toggle" id="menuToggle">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </nav>
+
+    <div class="side-menu" id="sideMenu">
+        <div class="internal-close" onclick="toggleMenu()">×</div>
+        <a href="#catalog" class="menu-link" onclick="toggleMenu()">Каталог</a>
+        <a class="menu-link" onclick="toggleBrands()">Бренды ▾</a>
+        <div id="brandsSubMenu" class="brands-submenu">
+            <a href="#brand-bmw" onclick="toggleMenu()">BMW</a>
+            <a href="#brand-mercedes" onclick="toggleMenu()">Mercedes-Benz</a>
+            <a href="#brand-lexus" onclick="toggleMenu()">Lexus</a>
+            <a href="#brand-luxury" onclick="toggleMenu()">Lamborghini & RR</a>
+        </div>
+        <a href="https://t.me/vitaliyd5500" target="_blank" class="tg-link menu-tg-adjust">Telegram Связь</a>
+        <p style="margin-top: 50px; color: var(--gray); font-size: 14px; letter-spacing: 2px;">@vitaliyd5500</p>
+    </div>
+
+    <div class="modal" id="carModal">
+        <div class="modal-close" onclick="closeModal()">×</div>
+        <div class="modal-content">
+            <img src="" id="modalImg" class="full-img">
+            <h2 id="modalTitle" style="font-size: 48px; text-transform: uppercase;"></h2>
+            <p id="modalDescription" class="modal-desc"></p>
+            <div id="modalSpecsGrid" class="modal-specs-grid"></div>
+            <a href="https://t.me/vitaliyd5500" target="_blank" class="tg-link" style="margin-top: 60px;">Забронировать в Telegram</a>
+        </div>
+    </div>
+
+    <section class="hero reveal">
+        <h1>Beiler Cars</h1>
+        <p>Premium Luxury Selection</p>
+    </section>
+
+    <div class="container" id="catalog">
+        <h3 id="brand-bmw" class="section-title reveal" style="margin-top: 0;">BMW Selection</h3>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('x3')"><img src="ix.jpg" alt="BMW X3"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('x3')">BMW X3 xDrive25i</h2>
+                <div class="price">7 600 000 ₽</div>
+                <ul class="specs"><li>Тип <span>Бензин</span></li><li>Мощность <span>278 л.с.</span></li><li>Двигатель <span>2.0 Turbo</span></li></ul>
+            </div>
+        </div>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('5series')"><img src="5series.jpg" alt="BMW 5"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('5series')">BMW 530d M-Sport</h2>
+                <div class="price">7 800 000 ₽</div>
+                <ul class="specs"><li>Двигатель <span>3.0 Diesel</span></li><li>Привод <span>xDrive</span></li></ul>
+            </div>
+        </div>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('x5')"><img src="x5.jpg" alt="BMW X5"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('x5')">BMW X5 xDrive40i</h2>
+                <div class="price">13 200 000 ₽</div>
+                <ul class="specs"><li>Двигатель <span>3.0 Petrol</span></li><li>Год <span>2024</span></li></ul>
+            </div>
+        </div>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('x7')"><img src="x7.jpg" alt="BMW X7"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('x7')">BMW X7 M60i</h2>
+                <div class="price">18 900 000 ₽</div>
+                <ul class="specs"><li>Двигатель <span>4.4 V8 Bi-Turbo</span></li><li>Цвет <span>Frozen Black</span></li></ul>
+            </div>
+        </div>
+
+        <h3 id="brand-mercedes" class="section-title reveal">Mercedes-Benz</h3>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('sclass')"><img src="sclass.jpg" alt="Mercedes S-Class"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('sclass')">Mercedes-Benz S 580</h2>
+                <div class="price">22 500 000 ₽</div>
+                <ul class="specs"><li>Версия <span>Long 4MATIC</span></li><li>Салон <span>Exclusive Nappa</span></li><li>Мощность <span>503 л.с.</span></li></ul>
+            </div>
+        </div>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('gls')"><img src="gls.jpg" alt="Mercedes GLS"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('gls')">Mercedes-Benz GLS 450d</h2>
+                <div class="price">16 800 000 ₽</div>
+                <ul class="specs"><li>Мест <span>7</span></li><li>Пакет <span>AMG Line</span></li><li>Двигатель <span>3.0 Diesel</span></li></ul>
+            </div>
+        </div>
+
+        <h3 id="brand-lexus" class="section-title reveal">Lexus Experience</h3>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('lx')"><img src="lx.jpg" alt="Lexus LX"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('lx')">Lexus LX 600</h2>
+                <div class="price">19 500 000 ₽</div>
+                <ul class="specs"><li>Комплектация <span>Ultra Luxury</span></li><li>Двигатель <span>3.5 V6 Twin-Turbo</span></li><li>Привод <span>4WD</span></li></ul>
+            </div>
+        </div>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('rx')"><img src="rx.jpg" alt="Lexus RX"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('rx')">Lexus RX 350</h2>
+                <div class="price">9 800 000 ₽</div>
+                <ul class="specs"><li>Поколение <span>2024</span></li><li>Салон <span>F Sport Performance</span></li></ul>
+            </div>
+        </div>
+
+        <h3 id="brand-luxury" class="section-title reveal" style="color: var(--gold);">Royal Collection</h3>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('rr')"><img src="rr.jpg" alt="Rolls-Royce Cullinan"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('rr')">Rolls-Royce Cullinan</h2>
+                <div class="price" style="color: var(--gold);">68 000 000 ₽</div>
+                <ul class="specs"><li>Версия <span>Black Badge</span></li><li>Двигатель <span>6.75 V12</span></li><li>Статус <span>В наличии</span></li></ul>
+            </div>
+        </div>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('urus')"><img src="urus.jpg" alt="Lamborghini Urus"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('urus')">Lamborghini Urus S</h2>
+                <div class="price">38 500 000 ₽</div>
+                <ul class="specs"><li>Цвет <span>Verde Mantis</span></li><li>Разгон <span>3.5 с</span></li><li>Мощность <span>666 л.с.</span></li></ul>
+            </div>
+        </div>
+        <div class="car-card reveal">
+            <div class="car-image" onclick="openModal('aventador')"><img src="aventador.jpg" alt="Lamborghini Aventador"></div>
+            <div class="car-info">
+                <h2 onclick="openModal('aventador')">Lamborghini Aventador</h2>
+                <div class="price">55 000 000 ₽</div>
+                <ul class="specs"><li>Модель <span>LP 780-4 Ultimae</span></li><li>Двигатель <span>6.5 V12</span></li><li>Макс. скорость <span>355 км/ч</span></li></ul>
+            </div>
+        </div>
+    </div>
+
+    <footer style="padding: 100px 20px; text-align: center; border-top: 1px solid var(--accent); margin-top: 100px;">
+        <div class="logo" style="margin-bottom: 30px;">Beiler Cars</div>
+        <a href="https://t.me/vitaliyd5500" target="_blank" class="tg-link">Написать в Telegram</a>
+        <p style="font-size: 10px; color: #333; margin-top: 50px; text-transform: uppercase;">© 2026 Exclusive Selection</p>
+    </footer>
+
+    <script>
+        const carData = {
+            x3: { title: "BMW X3 xDrive25i", img: "ix.jpg", desc: "Универсальный и атлетичный кроссовер.", specs: [{l:"Мощность",v:"278 л.с."}, {l:"Разгон",v:"6.8 с"}, {l:"КПП",v:"АКПП 8"}, {l:"Привод",v:"Полный"}] },
+            '5series': { title: "BMW 530d M-Sport", img: "5series.jpg", desc: "Бизнес-седан с легендарной динамикой.", specs: [{l:"Двигатель",v:"3.0 Diesel"}, {l:"Тяга",v:"620 Нм"}, {l:"Цвет",v:"Black Sapphire"}, {l:"Пакет",v:"M-Sport"}] },
+            x5: { title: "BMW X5 xDrive40i", img: "x5.jpg", desc: "Обновленный X5 2024 года.", specs: [{l:"Год",v:"2024"}, {l:"Мощность",v:"381 л.с."}, {l:"Салон",v:"Кожа Merino"}, {l:"Диски",v:"R21"}] },
+            x7: { title: "BMW X7 M60i", img: "x7.jpg", desc: "Флагманский внедорожник.", specs: [{l:"V8",v:"4.4 Turbo"}, {l:"Мощность",v:"530 л.с."}, {l:"Мест",v:"7"}, {l:"Оптика",v:"Iconic Glow"}] },
+            sclass: { title: "Mercedes-Benz S 580 4MATIC", img: "sclass.jpg", desc: "Символ статуса.", specs: [{l:"Двигатель",v:"4.0 V8"}, {l:"Подвеска",v:"Airmatic"}, {l:"Аудио",v:"Burmester 4D"}, {l:"Комфорт",v:"Массаж"}] },
+            gls: { title: "Mercedes-Benz GLS 450d", img: "gls.jpg", desc: "S-Class среди внедорожников.", specs: [{l:"Двигатель",v:"3.0 Diesel"}, {l:"Мощность",v:"367 л.с."}, {l:"Мест",v:"7"}, {l:"Привод",v:"4MATIC"}] },
+            lx: { title: "Lexus LX 600", img: "lx.jpg", desc: "Флагманский внедорожник Lexus.", specs: [{l:"Двигатель",v:"3.5 V6"}, {l:"Мощность",v:"415 л.с."}, {l:"Салон",v:"Semi-Aniline"}, {l:"Аудио",v:"Mark Levinson"}] },
+            rx: { title: "Lexus RX 350", img: "rx.jpg", desc: "Стильный кроссовер нового поколения.", specs: [{l:"Двигатель",v:"2.4 Turbo"}, {l:"Мощность",v:"279 л.с."}, {l:"Привод",v:"AWD"}, {l:"Пакет",v:"F Sport"}] },
+            rr: { title: "Rolls-Royce Cullinan Black Badge", img: "rr.jpg", desc: "Абсолютная вершина роскоши.", specs: [{l:"Двигатель",v:"6.75 V12"}, {l:"Мощность",v:"600 л.с."}, {l:"Потолок",v:"Звездное небо"}, {l:"Отделка",v:"Carbon Tech"}] },
+            urus: { title: "Lamborghini Urus S", img: "urus.jpg", desc: "Первый в мире Super SUV.", specs: [{l:"Двигатель",v:"4.0 V8 Twin-Turbo"}, {l:"Разгон",v:"3.5 с"}, {l:"Тормоза",v:"Керамика"}, {l:"Режимы",v:"ANIMA"}] },
+            aventador: { title: "Lamborghini Aventador Ultimae", img: "aventador.jpg", desc: "Прощальная версия легендарного V12.", specs: [{l:"Двигатель",v:"6.5 V12"}, {l:"Мощность",v:"780 л.с."}, {l:"Привод",v:"Полный"}, {l:"Тираж",v:"Лимитирован"}] }
+        };
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').style.opacity = '0';
+                setTimeout(() => document.getElementById('preloader').style.display = 'none', 800);
+            }, 1000);
+        });
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("scrollBar").style.width = (winScroll / height * 100) + "%";
+        });
+
+        document.querySelectorAll('.car-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const img = card.querySelector('img');
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                img.style.transform = `scale(1.05) rotateX(${y * 10}deg) rotateY(${x * -10}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.querySelector('img').style.transform = `scale(1) rotateX(0) rotateY(0)`;
+            });
+        });
+
+        const modal = document.getElementById('carModal');
+        function openModal(id) {
+            const car = carData[id];
+            if(!car) return;
+            document.getElementById('modalImg').src = car.img;
+            document.getElementById('modalTitle').innerText = car.title;
+            document.getElementById('modalDescription').innerText = car.desc;
+            document.getElementById('modalSpecsGrid').innerHTML = car.specs.map(s => `
+                <div class="m-spec-item"><label>${s.l}</label><span>${s.v}</span></div>
+            `).join('');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function toggleMenu() {
+            document.getElementById('menuToggle').classList.toggle('open');
+            document.getElementById('sideMenu').classList.toggle('active');
+            document.getElementById('menuOverlay').classList.toggle('active');
+            const isOpen = document.getElementById('sideMenu').classList.contains('active');
+            document.body.style.overflow = isOpen ? 'hidden' : 'auto';
+        }
+        document.getElementById('menuToggle').addEventListener('click', toggleMenu);
+
+        function toggleBrands() {
+            document.getElementById('brandsSubMenu').classList.toggle('open');
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
+</body>
+</html>
